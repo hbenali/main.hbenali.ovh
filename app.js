@@ -23,7 +23,7 @@
     var toolCount = $('toolCount');
     var toolEmpty = $('toolEmpty');
     var cards = Array.prototype.slice.call(document.querySelectorAll('[data-tool]'));
-    var groups = Array.prototype.slice.call(document.querySelectorAll('.tool-group'));
+    var groups = Array.prototype.slice.call(document.querySelectorAll('#toolsList .tool-group'));
 
     // Searchable text per card, computed once
     var haystack = cards.map(function (c) { return c.textContent.toLowerCase().replace(/\s+/g, ' '); });
