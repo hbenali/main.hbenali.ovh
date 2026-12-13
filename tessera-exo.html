@@ -49,12 +49,12 @@
                 <h1>Install</h1>
             </div>
 
-            <div class="card">
+            <div class="card" data-anchor="about">
                 <h2>What is Tessera?</h2>
                 <p>Tessera is a fast, modern chat client for Matrix and Synapse that runs in the browser. This extension opens it in a drawer on the eXo workspace page. <a href="https://tessera.hbenali.ovh">Open Tessera</a> &middot; <a href="https://github.com/hbenali/tessera">Source code</a></p>
             </div>
 
-            <div class="card">
+            <div class="card" data-anchor="screenshots">
                 <h2>Screenshots</h2>
                 <p>Tessera itself, the chat the extension opens.</p>
                 <div class="shots">
@@ -64,20 +64,20 @@
                 </div>
             </div>
 
-            <div class="card">
+            <div class="card" data-anchor="firefox">
                 <h2>Firefox</h2>
                 <p>Opens Tessera in a drawer on the eXo workspace page, with an unread badge on the chat icon. The add-on is signed by Mozilla and distributed here, not through the public add-on store.</p>
                 <p style="margin-top:1rem"><a href="/tessera-exo-firefox.xpi" class="btn">Install for Firefox (0.4.0)</a></p>
                 <p style="margin-top:1rem">Firefox asks to allow this site to install add-ons, then shows the permissions. Accept both.</p>
             </div>
 
-            <div class="card">
+            <div class="card" data-anchor="chrome">
                 <h2>Chrome / Brave</h2>
                 <p>Install it from the Chrome Web Store. This also works in Brave, Edge and other Chromium browsers, and updates automatically.</p>
                 <p style="margin-top:1rem"><a href="https://chromewebstore.google.com/detail/tessera-for-exo-tribe/dnbachenbcpnhdeofiijpgbacfcldmla" target="_blank" rel="noopener" class="btn">Add to Chrome (Chrome Web Store)</a></p>
             </div>
 
-            <div class="card">
+            <div class="card" data-anchor="check">
                 <h2>Check it works</h2>
                 <ul>
                     <li>Open community.exoplatform.com: the chat icon in the top bar is replaced by the Tessera icon.</li>
@@ -86,7 +86,7 @@
                 </ul>
             </div>
 
-            <div class="card">
+            <div class="card" data-anchor="privacy">
                 <h2>Privacy</h2>
                 <p>No data is collected. <a href="/tessera-exo-privacy.html">Read the privacy policy</a>.</p>
             </div>
@@ -104,12 +104,12 @@
                 <h1>Installation</h1>
             </div>
 
-            <div class="card">
+            <div class="card" data-anchor="about">
                 <h2>Qu'est-ce que Tessera ?</h2>
                 <p>Tessera est un client de chat Matrix et Synapse rapide et moderne, qui fonctionne dans le navigateur. Cette extension l'ouvre dans un tiroir sur la page de l'espace de travail eXo. <a href="https://tessera.hbenali.ovh">Ouvrir Tessera</a> &middot; <a href="https://github.com/hbenali/tessera">Code source</a></p>
             </div>
 
-            <div class="card">
+            <div class="card" data-anchor="screenshots">
                 <h2>Captures d'écran</h2>
                 <p>Tessera lui-même, le chat que l'extension ouvre.</p>
                 <div class="shots">
@@ -119,20 +119,20 @@
                 </div>
             </div>
 
-            <div class="card">
+            <div class="card" data-anchor="firefox">
                 <h2>Firefox</h2>
                 <p>Ouvre Tessera dans un tiroir sur la page de l'espace de travail eXo, avec un badge de messages non lus sur l'icône de chat. Le module est signé par Mozilla et distribué ici, pas par la boutique publique de modules.</p>
                 <p style="margin-top:1rem"><a href="/tessera-exo-firefox.xpi" class="btn">Installer pour Firefox (0.4.0)</a></p>
                 <p style="margin-top:1rem">Firefox demande d'autoriser ce site à installer des modules, puis affiche les permissions. Acceptez les deux.</p>
             </div>
 
-            <div class="card">
+            <div class="card" data-anchor="chrome">
                 <h2>Chrome / Brave</h2>
                 <p>Installez-la depuis le Chrome Web Store. Cela fonctionne aussi dans Brave, Edge et les autres navigateurs Chromium, et les mises à jour sont automatiques.</p>
                 <p style="margin-top:1rem"><a href="https://chromewebstore.google.com/detail/tessera-for-exo-tribe/dnbachenbcpnhdeofiijpgbacfcldmla" target="_blank" rel="noopener" class="btn">Ajouter à Chrome (Chrome Web Store)</a></p>
             </div>
 
-            <div class="card">
+            <div class="card" data-anchor="check">
                 <h2>Vérifier que ça marche</h2>
                 <ul>
                     <li>Ouvrez community.exoplatform.com : l'icône de chat de la barre du haut est remplacée par l'icône Tessera.</li>
@@ -141,7 +141,7 @@
                 </ul>
             </div>
 
-            <div class="card">
+            <div class="card" data-anchor="privacy">
                 <h2>Confidentialité</h2>
                 <p>Aucune donnée n'est collectée. <a href="/tessera-exo-privacy.html">Lire la politique de confidentialité</a>.</p>
             </div>
@@ -170,9 +170,21 @@
             langLabel.textContent = lang === 'en' ? 'FR' : 'EN';
             document.documentElement.lang = lang;
             localStorage.setItem('lang', lang);
+            // Ids only on the visible language, so #firefox, #chrome, ... never hit a hidden duplicate.
+            document.querySelectorAll('[data-anchor]').forEach((el) => { el.removeAttribute('id'); });
+            document.querySelectorAll((lang === 'en' ? '#lang-en' : '#lang-fr') + ' [data-anchor]')
+                .forEach((el) => { el.id = el.dataset.anchor; });
+        };
+
+        const scrollToHash = () => {
+            const id = decodeURIComponent(location.hash.slice(1));
+            const el = id && document.querySelector('[data-anchor="' + CSS.escape(id) + '"]');
+            if (el && el.offsetParent) el.scrollIntoView({ behavior: 'instant' });
         };
 
         setLang(getPreferredLang());
+        scrollToHash();
+        window.addEventListener('hashchange', scrollToHash);
 
         langToggle.addEventListener('click', () => {
             setLang(contentEn.style.display === 'none' ? 'en' : 'fr');
